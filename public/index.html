@@ -1184,7 +1184,7 @@ function toggleUpsellConfirm(aceitar){
 var _pollingTimer = null;
 var _pollingAttempts = 0;
 var _pollingMaxAttempts = 80; // ~4 minutos (80 × 3s)
-var BACKEND_URL_POLL = 'https://vak-led3.onrender.com';
+var BACKEND_URL_POLL = '';
 
 function iniciarPollingPagamento(chargeId){
   pararPollingPagamento(); // limpa qualquer timer anterior
@@ -1280,7 +1280,7 @@ function generatePixQR(value){
   document.getElementById('btnCopyPix').style.display='none';
 
   // Backend URL — substitua após o deploy
-  var BACKEND_URL='https://vak-led3.onrender.com';
+  var BACKEND_URL='';
 
   var donorNameEl=document.getElementById('donorName');
   var donorName=donorNameEl?donorNameEl.value.trim():'';
@@ -1434,7 +1434,7 @@ window.__campanhaIdInternal__ = null; // ID da campanha ativa (usado no /criar-c
 
 // ── Detecta slug na URL /c/:slug ──────────────────────────────────
 (function carregarCampanha(){
-  var BACKEND = 'https://vak-led3.onrender.com';
+  var BACKEND = '';
   // Fallback: se backend demorar > 2s, mostra a página com dados estáticos
   var _revealTimer = setTimeout(function(){ document.body.style.opacity = '1'; }, 2000);
   // Detecta se estamos em /c/:slug ou na raiz
@@ -1924,7 +1924,7 @@ function gerarQRCoracao(){
   var btn=document.querySelector('#coracaoStep1 button[onclick="gerarQRCoracao()"]');
   if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
 
-  fetch('https://vak-led3.onrender.com/dar-coracao',{
+  fetch('/dar-coracao',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({campanhaId:cid, donorName:nome})
@@ -1977,7 +1977,7 @@ function iniciarPollingCoracao(chargeId){
   _coracaoPollingTimer=setInterval(function(){
     tentativas++;
     if(tentativas>80){ clearInterval(_coracaoPollingTimer); _coracaoPollingTimer=null; return; }
-    fetch('https://vak-led3.onrender.com/status-cobranca/'+chargeId)
+    fetch('/status-cobranca/'+chargeId)
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d.pago){
