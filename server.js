@@ -923,18 +923,19 @@ app.post('/criar-cobranca', async (req, res) => {
       return res.status(500).json({ error: 'Credenciais de pagamento não configuradas para esta campanha' });
 
     const creds = Buffer.from(`${PK}:${SK}`).toString('base64');
+    const nomeSanitizado = (donorName || 'Doador Anonimo').replace(/[^a-zA-ZÀ-ú\s]/g,'').trim().slice(0,60) || 'Doador Anonimo';
     const response = await fetch('https://app.xflowpayments.com/api/v1/charges', {
       method: 'POST',
       headers: { 'Authorization': `Basic ${creds}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amountCents,
-        description: `Doação — ${campanhaNome}`,
+        description: `Doacao - ${campanhaNome}`.slice(0, 100),
         customer: {
-          name: donorName || 'Doador Anônimo',
-          email: 'doador@vakinha.com.br',
-          document: '00000000000'
+          name: nomeSanitizado,
+          email: 'doador@ajudetupancireta.com',
+          document: '00000000191'
         },
-        external_reference: `ester-${Date.now()}`
+        external_reference: `doe-${Date.now()}`
       })
     });
 
@@ -953,10 +954,13 @@ app.post('/criar-cobranca', async (req, res) => {
       });
     }
 
+    // Log de debug para diagnóstico
+    console.log('[criar-cobranca] XFlow status:', response.status, 'chargeId:', data.id, 'hasPix:', !!(data.pix?.qrCodeBase64));
+
     res.json({
       id: data.id,
-      qrCodeBase64: data.pix?.qrCodeBase64,
-      copyPaste: data.pix?.copyPaste
+      qrCodeBase64: data.pix?.qrCodeBase64 || data.qrCodeBase64 || null,
+      copyPaste: data.pix?.copyPaste || data.copyPaste || null
     });
   } catch (err) {
     console.error('Erro /criar-cobranca:', err);
@@ -1049,18 +1053,18 @@ app.post('/dar-coracao', async (req, res) => {
     }
     if (!PK || !SK) return res.status(500).json({ error: 'Credenciais de pagamento não configuradas' });
 
-    const nome = (donorName || 'Apoiador').slice(0, 60);
+    const nome = (donorName || 'Apoiador').replace(/[^a-zA-ZÀ-ú\s]/g,'').trim().slice(0,60) || 'Apoiador';
     const creds = Buffer.from(`${PK}:${SK}`).toString('base64');
     const response = await fetch('https://app.xflowpayments.com/api/v1/charges', {
       method: 'POST',
       headers: { 'Authorization': `Basic ${creds}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amountCents,
-        description: `Coração — ${campanha.titulo || campanha.slug || 'campanha'}`,
+        description: `Coracao - ${campanha.nome || campanha.slug || 'campanha'}`.slice(0,100),
         customer: {
           name: nome,
-          email: 'doador@vakinha.com.br',
-          document: '00000000000'
+          email: 'doador@ajudetupancireta.com',
+          document: '00000000191'
         },
         external_reference: `coracao-${Date.now()}`
       })
